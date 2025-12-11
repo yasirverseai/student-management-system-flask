@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minimal Recipe Finder</title>
+  <style>
+    /* CSS: Minimalistic Styling */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+    * {
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding-top: 50px;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 600px;
+      padding: 30px;
+      background-color: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      height: fit-content;
+    }
+
+    .search-container {
+      display: flex;
+      margin-bottom: 30px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 15px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 5px 0 0 5px;
+      outline: none;
+    }
+
+    button {
+      padding: 12px 25px;
+      background-color: #ff6f61;
+      color: white;
+      border: none;
+      border-radius: 0 5px 5px 0;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #ff4b3a;
+    }
+
+    /* Result Styling */
+    #result {
+      text-align: left;
+    }
+
+    #result img {
+      width: 100%;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      object-fit: cover;
+    }
+
+    #result h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    #result h3 {
+      font-size: 18px;
+      color: #333;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+
+    #result ul {
+      margin-bottom: 20px;
+      padding-left: 20px;
+    }
+
+    #result ul li {
+      margin-bottom: 5px;
+      color: #555;
+    }
+
+    #result p {
+      color: #555;
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .msg {
+      text-align: center;
+      color: #888;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="search-container">
+      <input type="text" id="user-input" placeholder="Enter a dish name (e.g., Pasta)...">
+      <button id="search-btn">Search</button>
+    </div>
+    <div id="result">
+        <h3 class="msg">Search for a meal to get started!</h3>
+    </div>
+  </div>
+
+  <script>
+    // JavaScript: Logic to fetch and display data
+    const resultContainer = document.getElementById("result");
+    const searchBtn = document.getElementById("search-btn");
+    const userInput = document.getElementById("user-input");
+
+    const url = "https://www.themealdb.com/api/json/v1/1/search.php?s=";
+
+    searchBtn.addEventListener("click", () => {
+      const userInp = userInput.value;
+      if (userInp.length == 0) {
+        resultContainer.innerHTML = `<h3 class="msg">Input Field Cannot Be Empty</h3>`;
+      } else {
+        fetch(url + userInp)
+          .then((response) => response.json())
+          .then((data) => {
+            const myMeal = data.meals[0];
+            
+            // Getting Ingredients and Measures
+            // The API stores them in separate keys (strIngredient1, strMeasure1, etc.)
+            let count = 1;
+            let ingredients = [];
+            for (let i in myMeal) {
+              let ingredient = "";
+              let measure = "";
+              if (i.startsWith("strIngredient") && myMeal[i]) {
+                ingredient = myMeal[i];
+                measure = myMeal[`strMeasure` + count];
+                count += 1;
+                ingredients.push(`${measure} ${ingredient}`);
+              }
+            }
+
+            // HTML to render
+            resultContainer.innerHTML = `
+              <img src=${myMeal.strMealThumb} alt="${myMeal.strMeal}">
+              <h2>${myMeal.strMeal}</h2>
+              <h3>Ingredients:</h3>
+              <ul>
+                  ${ingredients.map((ing) => `<li>${ing}</li>`).join("")}
+              </ul>
+              <h3>Instructions:</h3>
+              <p>${myMeal.strInstructions}</p>
+            `;
+          })
+          .catch(() => {
+            resultContainer.innerHTML = `<h3 class="msg">Dish Not Found</h3>`;
+          });
+      }
+    });
+
+    // Optional: Allow pressing "Enter" key to search
+    userInput.addEventListener("keypress", (event) => {
+        if (event.key === "Enter") {
+            searchBtn.click();
+        }
+    });
+  </script>
+</body>
+</html>
